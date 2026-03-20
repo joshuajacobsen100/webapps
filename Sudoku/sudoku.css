@@ -1,0 +1,29 @@
+.SudokuBoard { display: flex; flex-direction: row; cursor: pointer; }
+.SudokuPuzzle { display: inline-block; }
+.SudokuGroupRow { display: flex; flex-direction: row; justify-content: space-between; border: 1px solid black; }
+.SudokuGroup { display: inline-block; border: solid 1px black; }
+.SudokuRow { display: flex; flex-direction: row; justify-content: space-between; }
+.SudokuCell { position: relative; width: 70px; height: 70px; border: 1px solid darkgrey; }
+.tracking { width: 30px; height: 30px; position: absolute; left: 0; top: 0; margin: 5px; }
+.trackrow { width: 100%; display: flex; flex-direction: row; justify-content: stretch; }
+.trackcell { flex: 1; font-size: 10px; color: darkgrey; }
+.trackstrike { color: lightgrey; text-decoration: line-through red 1px; }
+.SudokuValue {
+  position: absolute; inset: auto 0 0 auto;
+  width: 30px; height: 30px;
+  display: flex; justify-content: center; align-items: center;
+  color: red; font-size: 40px; font-weight: bolder;
+}
+.SudokuCorrect {
+  color: green;
+}
+.SudokuHint {
+  color: black;
+}
+.SudokuPicker { display: inline-block; margin-left: 20px; }
+.SudokuPick {
+  width: 50px; height: 50px; border: 3px solid darkgrey; margin-bottom: 5px;
+  display: flex; justify-content: center; align-items: center;
+  color: red; font-size: 40px; font-weight: bolder;
+}
+.picked { border-color: red; }

@@ -1,0 +1,82 @@
+<html lang="en-us">
+<head>
+    <title>Pixel Cat</title>
+
+    <style>
+    	* {
+    		font-family: consolas, arial, sans-serif;
+    		font-size: 28pt;    		
+    	}
+    	body {
+    		color: #00FF00;
+    		background-color: black;
+    	}
+    	.hidden {
+    		display: none;
+    	}
+    </style>
+</head>
+
+<body>
+<div style="position:absolute; left: 0; top: 0; background-image: url(scanlines.png); width: 100%; height: 100%; z-index: 10; "></div>
+<pre>
+==================================================
+= CatOS v1.07 Developed By [REDACTED] &copy 2024     =
+==================================================
+</pre>
+<pre id="loading_1" class="hidden">
+System Booting...
+</pre>
+<pre id="loading_2" class="hidden">
+loading BIOS...
+</pre>
+<pre id="loading_3" class="hidden">
+BIOS loaded.
+</pre>
+<pre id="loading_4" class="hidden">
+loading Pixelcat
+</pre>
+<pre id="loading_5" class="hidden">
+Pixelcat loaded.
+</pre>
+<pre id="loading_6" class="hidden">
+hazard detected.
+</pre>
+<pre id="loading_7" class="hidden">
+808?.. W#@7 @R3 40U ... 
+A9 B5 57 88 FF 00 18 4A 8E 9A C1 52 9C 65 3F 0E
+AB 58 F0 14 89 C5 96 30 95 78 F0 8A EA 12 C5 FE
+</pre>
+<pre id="loading_8" class="hidden">
+Antivirus Software failed.  Your system may be
+compromised.  Software aborting.
+</pre>
+<pre id="loading_9" class="hidden">
+Software abort failed.  Loading software...
+</pre>
+<div id="loading_10" class="hidden" style="height: 500px; overflow:clip;">
+<img src="pixelcat_intro.png"	>
+<pre style="position: relative; top: -380px;">
+(%*$#&$#^%$#X *&^$$...^*&^% ==... 808?.. )
+</pre>
+</div>
+
+
+<script language="javascript">
+loading = 0;
+let bootsequence = window.setInterval(loadingAnimation, 1000);
+function loadingAnimation () {
+	let intro = "loading_" + loading;
+	let intro_text = document.getElementById(intro);
+	if (intro_text != null) { intro_text.classList.remove("show"); intro_text.classList.add("hidden"); }
+  loading++;
+	intro = "loading_" + loading;
+	intro_text = document.getElementById(intro);
+	if (intro_text != null) { intro_text.classList.add("show"); intro_text.classList.remove("hidden"); }
+	if (loading >= 10) {
+		window.clearInterval(bootsequence);
+	}
+}
+</script>
+</body>
+</html>

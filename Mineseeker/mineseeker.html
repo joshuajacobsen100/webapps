@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mineseeker</title>
+  <link rel="stylesheet" href="./mineseeker.css">  
+</head>
+
+<body>
+  <h1>Mineseeker</h1>
+  
+  <div id="controls">
+    <button id="newGameBtn">New</button>
+    <label>
+      Width:
+      <input type="number" id="widthInput" value="12" min="5" max="30" style="width: 50px;">
+    </label>
+    <label>
+      Height:
+      <input type="number" id="heightInput" value="12" min="5" max="30" style="width: 50px;">
+    </label>
+    <label>
+      Mines:
+      <input type="number" id="minesInput" value="25" min="1" max="200" style="width: 60px;">
+    </label>
+  </div>
+  
+  <div id="board"></div>
+  <div id="status"></div>
+  
+  <div id="legend">
+    Left-click: reveal &nbsp;|&nbsp; Right-click (or Ctrl+click): flag
+  </div>
+  
+  <script language="javascript" src="./mineseeker.js"></script>  
+</body>
+
+</html>
+
+
+
+
+
+
+

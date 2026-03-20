@@ -1,0 +1,112 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+#controls {
+  margin-bottom: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+button {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #666;
+  background: #eee;
+  cursor: pointer;
+}
+
+button: hober {
+  background: #ddd;
+}
+
+#status {
+  margin-top: 10px;
+  min-height: 20px;
+  font-weight: bold;
+}
+
+#status.win {
+  color: #0a7a2c;
+}
+
+#status.lose {
+  color: #b00020;
+}
+
+#board {
+  display: inline-block;
+  border: 2px solid #333;
+  background: #bbb;
+  user-select: none;
+}
+
+.row {
+  display: flex;
+}
+
+.cell {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #888;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  cursor: pointer;
+  background: #ccc;
+  font-weight: bold;
+}
+
+.cell.revealed {
+  background-color: #e0e0e0;
+  cursor: default;
+  color: #fff;
+}
+
+.cell.mine.revealed {
+  background: #f44336;
+  color: #fff;
+}
+
+.cell.flagged {
+  background: #ffe0b2;
+  color: #e651000;
+}
+
+.cell.mine {
+  
+}
+
+.cell.number-1 { color: #1976d2; }
+.cell.number-2 { color: #388e3c; }
+.cell.number-3 { color: #d32f2f; }
+.cell.number-4 { color: #7b1fa2; }
+.cell.number-5 { color: #ff8f00; }
+.cell.number-6 { color: #00897b; }
+.cell.number-7 { color: #5d40e7; }
+.cell.number-8 { color: #616161; }
+
+#legend {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #555;
+}
+
+#legend {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #555;
+}

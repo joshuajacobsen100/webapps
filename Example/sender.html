@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<body>
+<input type="file" id="fileInput">
+<div id="qrContainer"></div>
+
+<script src="./qrcode.min.js"></script>
+<script>
+let qrs = [];
+let index = 0;
+let timer = null;
+
+document.getElementById("fileInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+
+  const chunkSize = 400;
+  const total = Math.ceil(bytes.length / chunkSize);
+  const fileId = Math.random().toString(36).slice(2);
+
+  qrs = [];
+
+  for (let i = 0; i < total; i++) {
+    const chunk = bytes.slice(i * chunkSize, (i + 1) * chunkSize);
+    const b64 = btoa(String.fromCharCode(...chunk));
+    const payload = JSON.stringify({
+      id: fileId,
+      i,
+      n: total,
+      name: file.name,
+      d: b64
+    });
+
+    const div = document.createElement("div");
+    new QRCode(div, { text: payload, width: 400, height: 400 });
+    qrs.push(div);
+  }
+
+  startLoop();
+});
+
+function startLoop() {
+  if (timer) clearInterval(timer);
+  const container = document.getElementById("qrContainer");
+
+  timer = setInterval(() => {
+    container.innerHTML = "";
+    container.appendChild(qrs[index]);
+    index = (index + 1) % qrs.length;
+  }, 500);
+}
+</script>
+</body>
+</html>

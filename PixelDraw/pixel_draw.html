@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pixel Draw</title>
+  
+  <style>
+  body {
+    font-family: system-ui, sans-serif;
+    margin: 20px;
+    background: #222;
+    color: #eee;
+  }
+  h1 {
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+  #toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  button {
+    padding: 5px 10px;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    background: #444;
+    color: #eee;
+  }
+  button: hover {
+    background: #666;
+  }
+  button.active {
+    outline: 2px solid #fff;
+  }
+  #canvas-wrapper {
+    border: 1px solid #555;
+    display: inline-block;
+    background: #111;
+  }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: crosshair;
+  }
+  #swatchPopup {
+    position: absolute;
+    top: 40px;
+    left; 0;
+    background: #222;
+    padding: 10px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    display: none;
+    z-index: 10;
+    max-height: 260px;
+    overflow: auto;
+  }
+  #swatchPopup.show {
+    display: block;
+  }
+  #swatches {
+    display: flex;
+    flex-wrap: wrap;
+    width: 180px;
+    gap: 2px;
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    border: 1px solid #444;
+  }
+  .swatch.selected {
+    border: 2px solid white;
+  }
+  </style>
+</head>
+
+<body>
+  <h1>Pixel Draw</h1>
+  <div id="toolbar">
+    <button id="colorBtn">Color</button>
+    
+    <label>
+      Grid:
+      <input type="number" id="gridSize" min="4" max="128" value="32" size="4">
+      <span id="gridSizeDisplay">32</span>
+    </label>
+    <button id="applyGrid">Apply grid</button>
+    <button id="penTool" class="active">Pen</button>
+    <button id="eraserTool">Eraser</button>
+    <button id="fillTool">Fill</button>
+    <div id="swatchPopup">
+      <div id="swatches"></div>
+    </div>
+  </div>
+  
+  <div id="canvas-wrapper">
+    <canvas id="pixelCanvas" width="512" height="512"></canvas>
+  </div>
+  <br><br>
+  <div id="toolbar">
+    <button id="clearBtn">Clear</button>
+    <button id="downloadBtn">Download PNG</button>
+  </div>
+  
+  <script>
+    const canvas = document.getElementById("pixelCanvas");
+    const ctx = canvas.getContext("2d");
+    const gridSizeInput = document.getElementById("gridSize");
+    const gridSizeDisplay = document.getElementById("gridSizeDisplay");
+    const applyGridBtn = document.getElementById("applyGrid");
+    const penToolBtn = document.getElementById("penTool");
+    const eraserToolBtn = document.getElementById("eraserTool");
+    const fillToolBtn = document.getElementById("fillTool");
+    const clearBtn = document.getElementById("clearBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const colorBtn = document.getElementById("colorBtn");
+    const swatchPopup = document.getElementById("swatchPopup");
+    const swatchesDiv = document.getElementById("swatches");
+  
+    const CANVAS_PIXELS = 512;
+    let cells = 32;
+    let cellSize = CANVAS_PIXELS / cells;
+    let drawing = false;
+    let currentTool = "pen";
+    let currentColor = "#ff0000";
+    let grid = [];
+  
+    function initGrid() {
+      grid = [];
+      for (let r = 0; r < cells; r++) {
+        const row = [];
+        for (let c = 0; c < cells; c++) {
+          row.push("#000000");
+        }
+        grid.push(row);
+      }
+    }
+  
+    function createSwatches() {
+      const steps = ["00", "33", "66", "99", "cc", "ff"];
+      steps.forEach(r => {
+        steps.forEach(g => {
+          steps.forEach(b => {
+            const hex = `#${r}${g}${b}`;
+            const div = document.createElement("div");
+            div.className = "swatch";
+            div.style.backgroundColor = hex;
+            
+            div.addEventListener("click", () => {
+              currentColor = hex;
+              document.querySelectorAll(".swatch").forEach(s => s.classList.remove("selected"));
+              div.classList.add("selected");
+              swatchPopup.classList.remove("show");
+            });
+            swatchesDiv.appendChild(div);
+          });
+        });
+      });
+      if (swatchesDiv.firstChild) {
+        swatchesDiv.firstChild.classList.add("selected");
+        currentColor = rgbToHex(window.getComputedStyle(swatchesDiv.firstChild).backgroundColor);
+      }
+    }
+  
+    function rgbToHex(rgb) {
+      const m = rgb.match(/\d+/g);
+      if (!m) return "#000000";
+      const [r, g, b] = m.map(Number);
+      const toHex = v => v.toString(16).padStart(2, "0");
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+  
+    function drawGridLines() {
+      ctx.save();
+      ctx.strokeStyle = "#333";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= cells; i++) {
+        const pos = Math.round(i * cellSize) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, CANVAS_PIXELS);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, pos);
+        ctx.lineTo(CANVAS_PIXELS, pos);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  
+    function drawCell(col, row) {
+      const x = col * cellSize;
+      const y = row * cellSize;
+      ctx.fillStyle = grid[row][col];
+      ctx.fillRect(x, y, cellSize, cellSize);
+      ctx.save();
+      ctx.strokeStyle = "#333";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, cellSize, cellSize);
+      ctx.restore();
+    }
+  
+    function paintCell(col, row) {
+      if (col < 0 || row < 0 || col >= cells || row >= cells) return;
+      const color = currentTool === "pen" ? currentColor : "#000000";
+        grid[row][col] = color;
+        drawCell(col, row);
+    }
+  
+    function floodFill(startCol, startRow) {
+      const targetColor = grid[startRow][startCol];
+      const fillColor = currentColor;
+      if (targetColor === fillColor) return;
+      const stack = [{ col: startCol, row: startRow }];
+      while (stack.length > 0) {
+        const { col, row } = stack.pop();
+        if (col < 0 || row < 0 || col >= cells || row >= cells) continue;
+        if (grid[row][col] !== targetColor) continue;
+        grid[row][col] = fillColor;
+        drawCell(col, row);
+        stack.push({ col: col - 1, row });
+        stack.push({ col: col + 1, row });
+        stack.push({ col, row: row - 1 });
+        stack.push({ col, row: row + 1 });
+      }
+    }
+  
+    function getCellFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const col = Math.floor(x / (rect.width / cells));
+      const row = Math.floor(y / (rect.height / cells));
+      return { col, row };
+    }
+  
+    canvas.addEventListener("mousedown", (e) => {
+      const { col, row } = getCellFromEvent(e);
+      if (currentTool === "fill") {
+        floodFill(col, row);
+        return;
+      }
+      drawing = true;
+      paintCell(col, row);
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+        if (!drawing) return;
+        const { col, row } = getCellFromEvent(e);
+        paintCell(col, row);
+    });
+    
+    window.addEventListener("mouseup", () => drawing = false);
+    canvas.addEventListener("mouseleave", () => drawing = false);
+  
+    gridSizeInput.addEventListener("input", () => {
+      gridSizeDisplay.textContent = gridSizeInput.value;
+    });
+  
+    applyGridBtn.addEventListener("click", () => {
+      let value = parseInt(gridSizeInput.value, 10);
+      value = Math.min(Math.max(value, 4), 128);
+      gridSizeInput.value = value;
+      gridSizeDisplay.textContent = value;
+      cells = value;
+      cellSize = CANVAS_PIXELS / cells;
+      initGrid();
+      redrawAll();
+    });
+  
+    penToolBtn.addEventListener("click", () => {
+      currentTool = "pen";
+      penToolBtn.classList.add("active");
+      eraserToolBtn.classList.remove("active");
+      fillToolBtn.classList.remove("active");
+    });
+  
+    eraserToolBtn.addEventListener("click", () => {
+      currentTool = "eraser";
+      penToolBtn.classList.remove("active");
+      eraserToolBtn.classList.add("active");
+      fillToolBtn.classList.remove("active");
+    });
+
+    fillToolBtn.addEventListener("click", () => {
+      currentTool = "fill";
+      penToolBtn.classList.remove("active");
+      eraserToolBtn.classList.remove("active");
+      fillToolBtn.classList.add("active");
+    });
+  
+    clearBtn.addEventListener("click", () => {
+      initGrid();
+      redrawAll();
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = cells;
+      exportCanvas.height = cells;
+      const ectx = exportCanvas.getContext("2d");
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          ectx.fillStyle = grid[r][c];
+          ectx.fillRect(c, r, 1, 1);
+        }
+      }
+      const link = document.createElement("a");
+      link.download = `pixel-art-${cells}x${cells}.png`;
+      link.href = exportCanvas.toDataURL("image/png");
+      link.click();
+    });
+  
+    colorBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      swatchPopup.classList.toggle("show");
+    });
+  
+    document.addEventListener("click", (e) => {
+      if (!swatchPopup.contains(e.target) && e.target !== colorBtn) {
+        swatchPopup.classList.remove("show");
+      }
+    });
+  
+    function redrawAll() {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, CANVAS_PIXELS, CANVAS_PIXELS);
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          drawCell(c, r);
+        }
+      }
+      drawGridLines();
+    }
+  
+    function init() {
+      createSwatches();
+      initGrid();
+      redrawAll();
+    }
+  
+    init();
+  </script>  
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

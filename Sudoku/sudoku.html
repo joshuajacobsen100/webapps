@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"
+<head>
+  <meta charset="UTF-8">
+  <title>HTML/CSS/ Sudoku</title>
+  <link rel="stylesheet" href="./sudoku.css"></script>
+  <script language="javascript" src="./sudokuBoard.js"></script>
+  <script language="javascript" src="./sudokuGenerator.js"></script>
+</head>
+<body>
+  <h1>Sudoku</h1>
+  <a href="javascript:reset();">Reset Board</a>
+  | <a href="javascript:checkSolutionClick();">Check Solution</a>
+  | <a href="javascript:showSolutionClick();">Show Solution</a>
+  | <a href="javascript:newPuzzleClick();">New Puzzle</a>
+  <br>
+  <br>
+
+  <div id="SudokuBoard" class="SudokuBoard"></div>
+  
+  <script language="javascript">
+    var puzzle;
+    drawBoard();
+
+    function newPuzzleClick() { 
+      clear();
+      puzzle = puzzle = generateSudoku({clues: 40, symmetry: "rotational", maxAttempts: 5000 });
+      console.log(puzzle);
+      readPuzzle(puzzle);
+    }
+    function checkSolutionClick() { checkSolution(puzzle); }
+    function showSolutionClick() { showSolution(puzzle); }
+    newPuzzleClick();
+  </script>
+</body>
+</html>
